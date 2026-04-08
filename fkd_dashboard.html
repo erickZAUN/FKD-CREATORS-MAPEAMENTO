@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FKD Creators — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#07081a;--bg1:#0d0e2a;--bg2:#111235;
+  --glass:rgba(255,255,255,0.06);--glass2:rgba(255,255,255,0.10);
+  --border:rgba(255,255,255,0.10);--border2:rgba(100,180,255,0.25);
+  --neon:#00d4ff;--neon2:#7c6fff;--neon3:#ff6bcd;
+  --text:#f0f4ff;--muted:rgba(200,210,255,0.55);
+}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#07081a 0%,#0d0e2a 40%,#110a2e 100%);min-height:100vh;color:var(--text);overflow-x:hidden}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:72px;background:rgba(255,255,255,0.04);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:8px;position:sticky;top:0;height:100vh;z-index:100;flex-shrink:0}
+.logo-box{width:42px;height:42px;background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(124,111,255,0.2));border:1px solid rgba(0,212,255,0.4);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:var(--neon);letter-spacing:0.5px;margin-bottom:12px;cursor:pointer;text-decoration:none}
+.nav-sep{width:32px;height:1px;background:var(--border);margin:8px 0}
+.nav-btn{width:46px;height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:3px;border:1px solid transparent;background:transparent;position:relative;transition:all .2s}
+.nav-btn:hover{background:var(--glass2);border-color:var(--border2)}
+.nav-btn.active{background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(124,111,255,0.15));border-color:rgba(0,212,255,0.35)}
+.nav-btn.active::before{content:'';position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:3px;height:24px;background:var(--neon);border-radius:0 2px 2px 0}
+.nav-icon{font-size:16px;line-height:1}
+.nav-label{font-size:8px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase}
+.nav-btn.active .nav-label{color:var(--neon)}
+
+/* MAIN */
+.main{flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;max-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.page-subtitle{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);margin-top:2px}
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--border2);border-radius:24px;padding:8px 16px;min-width:260px}
+.search-bar input{background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%}
+.search-bar input::placeholder{color:var(--muted)}
+.s-icon{color:var(--neon);font-size:14px}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.kpi-card{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:20px 24px;position:relative;overflow:hidden}
+.kpi-card:hover{border-color:var(--border2)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ag)}
+.kpi-card.c1{--ag:linear-gradient(90deg,var(--neon),transparent)}
+.kpi-card.c2{--ag:linear-gradient(90deg,var(--neon2),transparent)}
+.kpi-card.c3{--ag:linear-gradient(90deg,var(--neon3),transparent)}
+.kpi-label{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:500}
+.kpi-value{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;line-height:1.1;margin:6px 0 4px}
+.kpi-card.c1 .kpi-value{color:var(--neon)}
+.kpi-card.c2 .kpi-value{color:var(--neon2)}
+.kpi-card.c3 .kpi-value{color:var(--neon3)}
+.kpi-sub{font-size:12px;color:var(--muted)}
+
+/* GLASS CARD */
+.glass-card{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:20px}
+.glass-card:hover{border-color:rgba(255,255,255,0.15)}
+.card-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';width:3px;height:14px;background:var(--neon);border-radius:2px;flex-shrink:0}
+
+/* PAGES */
+.page{display:none;flex-direction:column;gap:20px}
+.page.active{display:flex}
+
+/* ROWS */
+.mid-row{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+.bottom-row{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+
+/* BAR */
+.bar-item{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-label{font-size:12px;color:var(--muted);width:140px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;background:rgba(255,255,255,0.07);border-radius:4px;height:6px}
+.bar-fill{height:6px;border-radius:4px}
+.bar-val{font-size:12px;color:var(--text);font-weight:500;width:32px;text-align:right}
+
+/* TABLE */
+.table-wrap{overflow-y:auto;max-height:280px}
+.table-wrap::-webkit-scrollbar{width:4px}
+.table-wrap::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.3);border-radius:2px}
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+table.t th{color:var(--muted);text-align:left;padding:0 8px 10px;font-weight:500;font-size:10px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,11,35,0.98);z-index:2}
+table.t td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+table.t tr:hover td{background:var(--glass)}
+.nm{font-weight:500;color:var(--text)}
+.sbadge{display:inline-block;background:rgba(0,212,255,0.12);color:var(--neon);border:1px solid rgba(0,212,255,0.25);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:600}
+.npill{display:inline-block;background:rgba(124,111,255,0.12);color:#a09aff;border:1px solid rgba(124,111,255,0.2);border-radius:6px;padding:2px 7px;font-size:10px;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cdot.y{background:var(--neon);box-shadow:0 0 6px rgba(0,212,255,0.6)}
+.cdot.n{background:rgba(255,255,255,0.2)}
+a.lnk{color:var(--neon);text-decoration:none;font-size:11px;opacity:0.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;display:inline-block}
+a.lnk:hover{opacity:1;text-decoration:underline}
+
+/* PILLS */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pill{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:transparent;transition:all .2s;letter-spacing:0.5px}
+.pill.active{background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(124,111,255,0.15));border-color:var(--neon);color:var(--neon)}
+.pill:hover{border-color:var(--border2);color:var(--text)}
+
+/* STATE TABS */
+.state-tabs-wrap{display:flex;flex-direction:column;gap:16px}
+.state-tabs-scroll{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:4px}
+.stab{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:transparent;transition:all .2s;letter-spacing:0.5px;font-family:'Syne',sans-serif}
+.stab:hover{border-color:var(--border2);color:var(--text)}
+.stab.active{background:linear-gradient(135deg,rgba(0,212,255,0.18),rgba(124,111,255,0.18));border-color:var(--neon);color:var(--neon)}
+.state-info-bar{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.state-info-bar strong{color:var(--text)}
+.state-table-wrap{overflow-y:auto;max-height:420px}
+.state-table-wrap::-webkit-scrollbar{width:4px}
+.state-table-wrap::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.3);border-radius:2px}
+
+/* DONUT */
+#donut-svg circle{transition:stroke-dasharray .6s cubic-bezier(.4,0,.2,1)}
+
+/* NICHO GRID */
+.nicho-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:300px;overflow-y:auto}
+.nicho-grid::-webkit-scrollbar{width:4px}
+.nicho-grid::-webkit-scrollbar-thumb{background:rgba(124,111,255,0.3);border-radius:2px}
+.nicho-card{background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:12px 14px;transition:border-color .2s}
+.nicho-card:hover{border-color:var(--border2)}
+.nicho-name{font-size:12px;color:var(--text);font-weight:500;margin-bottom:6px}
+.nicho-bar{background:rgba(255,255,255,0.07);border-radius:3px;height:4px;margin-bottom:6px}
+.nicho-bar-fill{height:4px;border-radius:3px}
+.nicho-count{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--neon2);line-height:1}
+
+/* ESTADO GRID */
+.estado-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:260px;overflow-y:auto}
+.estado-grid::-webkit-scrollbar{width:4px}
+.estado-grid::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.3);border-radius:2px}
+.estado-item{background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .2s}
+.estado-item:hover{border-color:var(--border2);background:var(--glass2)}
+.estado-item.active{border-color:var(--neon);background:rgba(0,212,255,0.08)}
+.estado-uf{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--neon);line-height:1}
+.estado-count{font-size:12px;color:var(--text);font-weight:500;margin-top:2px}
+.estado-sub{font-size:10px;color:var(--muted);margin-top:1px}
+
+@media(max-width:700px){
+  .kpi-row{grid-template-columns:1fr}
+  .mid-row,.bottom-row{grid-template-columns:1fr}
+  .sidebar{width:52px}
+  .main{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <div class="logo-box">FKD</div>
+    <div class="nav-sep"></div>
+    <div class="nav-btn active" onclick="showPage('home',this)" title="Home">
+      <span class="nav-icon">⌂</span>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-btn" onclick="showPage('estados',this)" title="Estados">
+      <span class="nav-icon">◉</span>
+      <span class="nav-label">Estados</span>
+    </div>
+    <div class="nav-btn" onclick="showPage('nicho',this)" title="Nicho">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">Nicho</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">FKD Creators</div>
+        <div class="page-subtitle" id="ph">Dashboard Geral</div>
+      </div>
+      <div class="search-bar">
+        <span class="s-icon">⌕</span>
+        <input id="srch" placeholder="Buscar influenciador..." oninput="search(this.value)" />
+      </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+      <div class="kpi-row">
+        <div class="kpi-card c1"><div class="kpi-label">Total Influenciadores</div><div class="kpi-value">1.154</div><div class="kpi-sub">Base ativa FKD Creators</div></div>
+        <div class="kpi-card c2"><div class="kpi-label">Estados Ativos</div><div class="kpi-value">27</div><div class="kpi-sub">Presença nacional + INT</div></div>
+        <div class="kpi-card c3"><div class="kpi-label">Com Contato</div><div class="kpi-value">419</div><div class="kpi-sub">36,3% da base contactada</div></div>
+      </div>
+      <div class="mid-row">
+        <div class="glass-card"><div class="card-title">Top Estados</div><div id="state-bars"></div></div>
+        <div class="glass-card"><div class="card-title">Top Nichos</div><div id="nicho-bars"></div></div>
+      </div>
+      <div class="bottom-row">
+        <div class="glass-card">
+          <div class="card-title">Influenciadores</div>
+          <div class="pills" id="hm-pills">
+            <span class="pill active" onclick="hmpill(this,'')">Todos</span>
+            <span class="pill" onclick="hmpill(this,'SP')">SP</span>
+            <span class="pill" onclick="hmpill(this,'PA')">PA</span>
+            <span class="pill" onclick="hmpill(this,'RJ')">RJ</span>
+            <span class="pill" onclick="hmpill(this,'BA')">BA</span>
+            <span class="pill" onclick="hmpill(this,'AM')">AM</span>
+            <span class="pill" onclick="hmpill(this,'RO')">RO</span>
+          </div>
+          <div class="table-wrap"><table class="t"><thead><tr><th>Nome</th><th>UF</th><th>Seguidores</th><th>Nicho</th><th>Link</th><th>Contato</th></tr></thead><tbody id="hm-tbody"></tbody></table></div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title">Cobertura de Contatos</div>
+          <div style="display:flex;align-items:center;justify-content:center;padding:10px 0 16px;position:relative;">
+            <svg viewBox="0 0 200 200" width="180" height="180" id="donut-svg"></svg>
+            <div style="position:absolute;text-align:center;pointer-events:none">
+              <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--neon)">36%</div>
+              <div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Cobertura</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:20px;margin-top:4px">
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:2px;background:var(--neon);display:inline-block"></span>Com contato (419)</div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:2px;background:rgba(255,255,255,0.12);display:inline-block"></span>Sem contato (735)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTADOS PAGE -->
+    <div id="page-estados" class="page">
+      <div class="glass-card">
+        <div class="card-title">Selecione o Estado</div>
+        <div class="state-tabs-wrap">
+          <div class="state-tabs-scroll" id="stab-row"></div>
+          <div class="state-info-bar" id="st-info"></div>
+          <div class="state-table-wrap">
+            <table class="t"><thead><tr><th>Nome</th><th>Seguidores</th><th>Nicho</th><th>Link do Perfil</th><th>Contato</th></tr></thead><tbody id="st-tbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="card-title">Distribuição Geral</div>
+        <div class="estado-grid" id="est-grid"></div>
+      </div>
+    </div>
+
+    <!-- NICHO PAGE -->
+    <div id="page-nicho" class="page">
+      <div class="glass-card">
+        <div class="card-title">Análise por Nicho</div>
+        <div class="nicho-grid" id="nicho-grid"></div>
+      </div>
+      <div class="glass-card">
+        <div class="card-title">Ranking Completo</div>
+        <div id="nicho-rank"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SD={"N/A":[{"n":"Victor Fasano","l":"https://www.instagram.com/victorscenes/","s":"287K","ni":"Artista, Saúde e Fitness","c":""},{"n":"Tony Salles","l":"https://www.instagram.com/tonysallescantor/","s":"4M","ni":"Artista","c":"(71) 99107-5309"},{"n":"Laura Marise & Ana Bonassa","l":"https://www.instagram.com/nuncavi1cientista/","s":"955K","ni":"Saúde e Fitness, Educação, Autocuidado e Saúde Mental","c":"nv1c@grupofarol.com"},{"n":"Dra. Myrian Krexu Veloso","l":"https://www.instagram.com/myrianveloso/","s":"25K","ni":"Autocuidado e Saúde Mental, Saúde e Fitness","c":"41 99821-7784"},{"n":"Ocelio Cassiano","l":"https://www.instagram.com/oceliocassiano","s":"35.4K","ni":"HUMOR, REGIONAL","c":"Whatsapp"},{"n":"Thais","l":"https://www.instagram.com/thaisdomillenium","s":"26.4K","ni":"LIFESTYLE","c":"thaisdomillenium@gmail.com"},{"n":"Amanda Ribeiro","l":"https://www.instagram.com/amandriibeiiro","s":"41","ni":"LIFESTYLE, FAMÍLIA","c":"contatoamandribeiiro@gmail.com"},{"n":"Lucio Salimen","l":"https://www.instagram.com/luciosalimen","s":"79K","ni":"HUMOR","c":"luciosalimen@garedigital.com.br"},{"n":"Papo Infectado","l":"https://www.instagram.com/papoinfectado/","s":"5K","ni":"Saúde","c":"papoinfectado@gmail.com"},{"n":"EMANUELLE","l":"https://www.instagram.com/quebrandoainercia/","s":"299K","ni":"","c":""},{"n":"BRUNO MIRANDA","l":"https://www.instagram.com/ocriticoqueninguempediu","s":"1M","ni":"","c":""},{"n":"RENATA MONIZ","l":"https://www.instagram.com/renatamoniz","s":"120K","ni":"","c":""},{"n":"GEORGIA","l":"https://www.instagram.com/georgiaalves","s":"170K","ni":"","c":""},{"n":"LARY VIEIRA","l":"https://www.instagram.com/laary__vieira","s":"129K","ni":"","c":""},{"n":"GRAXINHA","l":"https://www.instagram.com/graaxinha","s":"600K","ni":"","c":""},{"n":"Jeska","l":"https://www.instagram.com/jeskagrecco/","s":"140.000","ni":"Cultura pop e Entretenimento, Lifestyle e Vlogs","c":"jeskagrecco@play9.com.br"},{"n":"Jessilane","l":"https://www.instagram.com/jessilane","s":"1.4M","ni":"Sustentabilidade","c":""},{"n":"Ursula","l":"https://www.instagram.com/pedagogia_sustentavel/","s":"80K","ni":"Sustentabilidade","c":""},{"n":"Stefany Arcanjo","l":"https://www.instagram.com/stenastrada","s":"102K","ni":"Turismo e Sustentabilidade","c":""},{"n":"Marina","l":"https://www.instagram.com/marinagodward/","s":"58K","ni":"Sustentabilidade","c":""},{"n":"Gabriel Ferri","l":"https://www.instagram.com/planetapospandemia/","s":"179K","ni":"Sustentabilidade","c":""},{"n":"Bruk","l":"https://www.instagram.com/bruk.wear","s":"476K","ni":"Sustentabilidade","c":""},{"n":"Laila","l":"https://www.instagram.com/lailazaid","s":"566K","ni":"Socioambiental","c":""},{"n":"Nataly Neri","l":"https://www.instagram.com/natalyneri","s":"653K","ni":"Sustentabilidade","c":""},{"n":"DINA CARMONA","l":"https://www.instagram.com/dina_carmona","s":"123K","ni":"Lifestyle e Empoderamento Amazônico","c":"dinacarmona@agwavi.com.br"},{"n":"RONALDY SILVA","l":"https://www.instagram.com/ronydocs","s":"55.3K","ni":"Vlogs, Cultura Urbana e Lifestyle","c":"ronydocs.contato@gmail.com"},{"n":"ANA LAURA","l":"https://www.instagram.com/buchocheiobelem","s":"61.7K","ni":"Gastronomia e Reviews","c":"buchocheiomkt@gmail.com"},{"n":"ISIS VIEIRA","l":"https://www.instagram.com/isisvieirareal","s":"308K","ni":"Humor, Culinária e Empreendedorismo","c":"whatsapp"},{"n":"LETÍCIA CARDOSO","l":"https://www.instagram.com/leticiapcardoso","s":"36.4K","ni":"Moda, Lifestyle e Viagens","c":"whatsapp"},{"n":"MICHEL PINHO","l":"https://www.instagram.com/michelpinho","s":"156K","ni":"Turismo e Aventura (Geral)","c":"michelpinho@gmail.com"},{"n":"HYGO PALHETA","l":"https://www.instagram.com/hygopalheta","s":"419K","ni":"Entretenimento e Humor (Geral)","c":"contrate.hygo@gmail.com"},{"n":"Tiago Barros e Amanda","l":"https://www.instagram.com/familia100fronteira","s":"31.6K","ni":"","c":"familia100fronteira@gmail.com"},{"n":"Rafa, Lici & Noah Cardozo","l":"https://www.instagram.com/tresgiramundo","s":"188K","ni":"","c":"tresgiramundo@gmail.com"},{"n":"Matheus Vinicius","l":"https://www.instagram.com/theusviniciusofc","s":"202000","ni":"","c":"publicidadetheus@gmail.com"},{"n":"Henrique Goecks","l":"https://www.instagram.com/ohenriquegoecks","s":"792000","ni":"","c":"papoprofissionalcanal@gmail.com"},{"n":"Mayra e Benito","l":"https://www.instagram.com/duo.por.ai","s":"539K","ni":"","c":"duoporai@gmail.com"},{"n":"Joao Victor","l":"https://www.instagram.com/tesourosdobrasil","s":"365000","ni":"","c":"comercial@agenciatopnotch.com.br"},{"n":"David Brito","l":"https://www.instagram.com/viajabrito","s":"340000","ni":"","c":"viajabrito@acomissaria.com.br"},{"n":"Andy Spinelli","l":"https://www.instagram.com/destinosimperdiveis","s":"2M","ni":"","c":"andy@destinosimperdiveis.com.br"},{"n":"Amanda Antunes","l":"https://www.instagram.com/prefiroviajar","s":"661000","ni":"","c":"comercial@prefiroviajar.com.br"},{"n":"Gustavo Vaz","l":"https://www.instagram.com/eugustavovaz","s":"337000","ni":"","c":"gustavo.vaz@agenciarevoa.com.br"},{"n":"Filipe Pereira","l":"https://www.instagram.com/umgauchoviajante","s":"195000","ni":"","c":"umgauchoviajante@gmail.com"},{"n":"Diego e Thais","l":"https://www.instagram.com/tresviagens","s":"87K","ni":"","c":"contato@tresviagens.com.br"},{"n":"César e Josi","l":"https://www.instagram.com/mochilacheia","s":"246K","ni":"","c":"atendimento@mochilacheia.com"},{"n":"Amanda Monsc","l":"https://www.instagram.com/amandanaviagem","s":"248K","ni":"","c":""},{"n":"Viagens Cina","l":"https://www.instagram.com/viagenscine","s":"387K","ni":"","c":""},{"n":"André e Ilan","l":"https://www.instagram.com/seliganoroteiro","s":"2M","ni":"","c":""},{"n":"Ricardo e Paulo","l":"https://www.instagram.com/guiadeexperienciasbr","s":"610K","ni":"","c":""},{"n":"Karina","l":"https://www.instagram.com/guiafamily/","s":"178K","ni":"","c":"karina.guiakids@gmail.com"},{"n":"Natalia Fernandes","l":"https://www.instagram.com/soul.de.viagem","s":"54K","ni":"","c":"souldeviagem.contato@gmail.com"},{"n":"Daniel e Paula","l":"https://www.instagram.com/numpulo","s":"139K","ni":"","c":""},{"n":"Monique, Robson e Sprite","l":"https://www.instagram.com/nozviajando","s":"99.3K","ni":"","c":""},{"n":"Roana, Diego e Zed","l":"https://www.instagram.com/enjoytripbr","s":"175K","ni":"","c":""},{"n":"Mateus Reis","l":"https://www.instagram.com/matrips_","s":"420K","ni":"","c":""},{"n":"Jacy Carvalho","l":"https://www.instagram.com/viagempreta/","s":"38.6K","ni":"","c":""},{"n":"Isabella Duarte","l":"https://www.instagram.com/isabella.por.ai/","s":"38K","ni":"","c":""},{"n":"Tamires","l":"https://www.instagram.com/tabaratoviajar/","s":"39.2K","ni":"","c":""},{"n":"Patrick Lopes","l":"https://www.instagram.com/lopesnaestrada/","s":"160K","ni":"Motociclista","c":""},{"n":"Rizolito","l":"https://www.instagram.com/rizolitomotoboy/","s":"165K","ni":"Motociclista","c":""},{"n":"Celina Martins","l":"https://www.instagram.com/celinamarttins/","s":"574K","ni":"Motociclista","c":""},{"n":"Bruno Baroni","l":"https://www.instagram.com/brunobaroni_a/","s":"1.2M","ni":"LGBTQIAPN+, Humor e Comédia","c":"brunobaroni@gaiah.ag"},{"n":"Attekita Dev","l":"https://www.instagram.com/attekitadev/","s":"104k","ni":"Tecnologia e Games","c":"marketing@attekitadev.com"}],"SP":[{"n":"Rafa Kaliman","l":"https://www.instagram.com/rafakalimann/","s":"21M","ni":"Artista, Moda e Estilo, Beleza e Cosméticos","c":"rafaella@rafaellakalimann.com"},{"n":"MARI KRÜGER","l":"https://www.instagram.com/marikrugerb","s":"3M","ni":"Humor e Comédia, Lifestyle e Vlogs","c":"mari.kruger@farol.ag"},{"n":"Lívia Diniz","l":"https://www.instagram.com/liviadinizs","s":"57K","ni":"Educação, Autocuidado e Saúde Mental","c":"assessorialiviadiniz@gmail.com"},{"n":"Rita Von Hunty","l":"https://www.instagram.com/rita_von_hunty","s":"1.6M","ni":"Educação, Cultura, LGBTQIAPN+","c":"contato@marigproducoes.com"},{"n":"Djamila Ribeiro","l":"https://www.instagram.com/djamilaribeiro1","s":"1.3M","ni":"Educação, Professores, Cultura Afro","c":"contatodjamilaribeiro@gmail.com"},{"n":"Gabi Oliveira","l":"https://www.instagram.com/gabidepretas","s":"606k","ni":"Educação, Ativismo, Cultura Afro","c":"gabi@agenciadutra.com"},{"n":"Gabriela Prioli","l":"https://www.instagram.com/gabrielaprioli","s":"2.5M","ni":"Educação, Cultura, Notícias","c":""},{"n":"Caio","l":"https://www.instagram.com/caioeovovoanesio","s":"7M","ni":"Humor e Comédia, Sênior","c":""},{"n":"Leonardo","l":"https://www.instagram.com/leonardodarcadia","s":"1.7M","ni":"Humor e Comédia, Sênior, Rural","c":"assessoria@leonardodarcadia.com"},{"n":"Paul Cabannes","l":"https://www.instagram.com/paulcabannes_/","s":"3M","ni":"Humor e Comédia","c":"isadora@fsimas.com.br"},{"n":"Rafaella Tuma","l":"https://www.instagram.com/rafaellatuma/","s":"7.7M","ni":"Artista, Humor e Comédia","c":"rafaella.tuma@play9.com.br"},{"n":"Beatriz Reis","l":"https://www.instagram.com/beatrizreisbrasil/","s":"5M","ni":"Humor e Comédia, Artista, Moda e Estilo","c":"BeatrizReisBrasil@melinatavares.com.br"},{"n":"Lara Santana","l":"https://www.instagram.com/larasantana","s":"3.9M","ni":"Humor e Comédia","c":"contato@larasantana.com.br"},{"n":"Hugo Gloss","l":"https://www.instagram.com/hugogloss","s":"22M","ni":"Cultura pop e Entretenimento, Página de fofoca","c":"jupedrosa@jupedrosa.com.br"},{"n":"Gossip do dia","l":"https://www.instagram.com/gossipdodia/","s":"8.5M","ni":"Página de fofoca","c":"contato@gossipinha.com.br"},{"n":"GINA INDELICADA","l":"https://www.instagram.com/ginaindelicada/","s":"12M","ni":"Página de fofoca","c":""},{"n":"Rafa Uccman","l":"https://www.instagram.com/rafauccman","s":"11M","ni":"Moda e Estilo, Lifestyle e Vlogs, Humor e Comédia","c":"rafa.uccman@viralizaentretenimento.com"},{"n":"Blogueirinha","l":"https://www.instagram.com/blogueirinha","s":"5M","ni":"Beleza e Cosméticos, Lifestyle e Vlogs, Humor e Comédia","c":"job@infoblogueirinha.com"},{"n":"Sofia Santino","l":"https://www.instagram.com/sofiasantino/","s":"4.7M","ni":"Beleza e Cosméticos, Lifestyle e Vlogs, LGBTQIAPN+","c":"assessoria@sofiasantino.com"},{"n":"Bia Napolitano","l":"https://www.instagram.com/bianapolitano","s":"4.9M","ni":"Lifestyle e Vlogs, Maternidade e Paternidade","c":"contato@bianapolitano.com.br"},{"n":"Jessica Diniz","l":"https://www.instagram.com/jedinizm","s":"2.6M","ni":"CLT, Humor e Comédia","c":"contato@jedinizm.com.br"},{"n":"Ana Chyo","l":"https://www.instagram.com/anachiyo","s":"2.3M","ni":"Humor e Comédia","c":"contato@anachiyo.com"},{"n":"Larissa Gloor","l":"https://www.instagram.com/larissagloor","s":"3M","ni":"Humor e Comédia","c":"comercial@larissagloor.com"},{"n":"Dra Januzzi","l":"https://www.instagram.com/drajannuzzi/","s":"1.3M","ni":"Educação, Saúde e Fitness, Médico","c":"11 95840-8086"},{"n":"Isabellle Lacerda","l":"https://www.instagram.com/isabellalacerda_nutri/","s":"1.6M","ni":"Saúde","c":"isabellalacerda@noveloproducoes.com"},{"n":"Luca Pucci","l":"https://www.instagram.com/puccistudio/","s":"836K","ni":"Tecnologia e Games","c":"contato@puccistudio.com.br"},{"n":"Canal Tech","l":"https://www.instagram.com/canaltech/","s":"554K","ni":"Tecnologia e Games","c":"contato@canaltech.com.br"},{"n":"Geisiel Taveira","l":"https://www.instagram.com/gesieltaveira/","s":"443K","ni":"Tecnologia e Games","c":"comercial@gesieltaveira.com.br"},{"n":"Grazi Rodrigues","l":"https://www.instagram.com/grazi.tech/","s":"23.9K","ni":"Tecnologia e Games","c":"contato.grazitech@gmail.com"},{"n":"Marcia Sensitiva","l":"https://www.instagram.com/marciasensitiva/","s":"6.8M","ni":"","c":""},{"n":"Isaías","l":"https://www.instagram.com/isaias/","s":"7.7M","ni":"","c":""},{"n":"Bomtalvão","l":"https://www.instagram.com/bomtalvao/","s":"4.8M","ni":"","c":""},{"n":"Caio","l":"https://www.instagram.com/caioeovovoanesio","s":"7M","ni":"Humor e Comédia, Sênior","c":""},{"n":"Lucas Lima","l":"https://www.instagram.com/lucas.lima","s":"2.2M","ni":"Viagens e Turismo, Lifestyle e Vlogs","c":"lucas.lima@subajunto.com"},{"n":"Giovanna Ferrarezi","l":"https://www.instagram.com/giovannaferrarezi","s":"575K","ni":"Beleza e Cosméticos, Moda e Estilo, Lifestyle e Vlogs","c":"giovanna.ferrarezi@grupofarol.com"},{"n":"Karine Peres","l":"https://www.instagram.com/karineperes_/","s":"957.000","ni":"Maternidade e Paternidade, Casa e Decoração","c":"contatokarineperes@gmail.com"},{"n":"Fabi Santina","l":"https://www.instagram.com/fabisantina/","s":"1.4M","ni":"Maternidade e Paternidade, Saúde e Fitness","c":""},{"n":"Leonardo Bagarolo","l":"https://www.instagram.com/leobagarolo/","s":"2.4M","ni":"Humor e Comédia, Arte, Lifestyle e Vlogs","c":"leobagarolo@play9.com.br"},{"n":"Evelin Camargo","l":"https://www.instagram.com/evelincamargo/","s":"705K","ni":"Humor e Comédia, Arte, Lifestyle e Vlogs","c":"evelin.camargo@play9.com.br"},{"n":"Primos Agro","l":"https://www.instagram.com/primos.agro/","s":"2000000","ni":"Agro","c":""},{"n":"Adelaide Britto","l":"https://www.instagram.com/adelaide_britto/","s":"224000","ni":"Agro","c":""},{"n":"Oívia Carneiro","l":"https://www.instagram.com/olivia.sensata/","s":"529K","ni":"Finanças e Investimentos, Educação","c":"oliviasensata@brunch.ag"}],"PA":[{"n":"Joelma","l":"https://www.instagram.com/joelmaareal/","s":"6M","ni":"Artista, Cultura pop e Entretenimento","c":""},{"n":"Alane","l":"https://www.instagram.com/alane/","s":"4M","ni":"Moda e Estilo, Beleza e Cosméticos","c":"alane@bpmat.com.br"},{"n":"Isabelle","l":"https://www.instagram.com/isabelle.nogueira/","s":"6M","ni":"Artista, Cultura, Moda e Estilo","c":"isabelle.nogueira@mynd8.com.br"},{"n":"Taina","l":"https://www.instagram.com/tainaaires/?g=5","s":"130K","ni":"Gastronomia e Culinária, Cultura","c":"61-99109-8505"},{"n":"Tiane Melo","l":"https://www.instagram.com/mangapoetica/","s":"186K","ni":"Cultura","c":"contatoagenciaeden@gmail.com"},{"n":"Caio Ariel","l":"https://www.instagram.com/tradutorparaense/","s":"854K","ni":"Humor e Comédia, Cultura","c":"contato@tradutorparaense.com"},{"n":"Amanda Kaoma","l":"https://www.instagram.com/amandakaoma","s":"44K","ni":"Humor e Comédia, Gastronomia e Culinária, Lifestyle e Vlogs, Cultura","c":"amandakaoma@gmail.com"},{"n":"Weena Tikuna","l":"https://www.instagram.com/weena_tikuna/","s":"1M","ni":"Cultura, Sustentabilidade, Moda e Estilo","c":"contato@weenatikuna.com"},{"n":"Romulo Dias","l":"https://www.instagram.com/visiteopara/","s":"548K","ni":"Educação, Cultura, Lifestyle e Vlogs","c":"91986135353"},{"n":"Gaby Amarantos","l":"https://www.instagram.com/gabyamarantos/","s":"1.1M","ni":"Artista, Cultura, Regional","c":"contato@gabyamarantos.com"},{"n":"Hygo Palheta","l":"https://www.instagram.com/hygopalheta/","s":"449K","ni":"Regional, Cultura, Gastronomia e Culinária, Viagens e Turismo","c":"contrate.hygo@gmail.com"},{"n":"Zaynara","l":"https://www.instagram.com/zaynaraa/","s":"474K","ni":"Artista, Moda e Estilo, Regional","c":"zaynara@mynd8.com.br"},{"n":"Estado do Pará News","l":"https://www.instagram.com/estadodoparanews/","s":"377K","ni":"Notícias","c":""},{"n":"Sobre Belém","l":"https://www.instagram.com/sobrebelem/","s":"119K","ni":"Notícias","c":""},{"n":"Diário do Pará","l":"https://www.instagram.com/jornaldiariodopara/","s":"210K","ni":"Notícias","c":""},{"n":"Kadu Alvorada","l":"https://www.instagram.com/kadualvorada","s":"37.9K","ni":"Cultura, Educação, Viagens e Turismo","c":"kadualvorada@acajuag.com"},{"n":"Egua Manu","l":"https://www.instagram.com/eguamanu/","s":"102K","ni":"Cultura, Regional, Lifestyle e Vlogs, Humor e Comédia","c":"eguamanuassessoria@gmail.com"},{"n":"Daniel Fontel","l":"https://www.instagram.com/curtecomdani/","s":"265K","ni":"Cultura, Regional, Lifestyle e Vlogs, Gastronomia e Culinária","c":"curtebelem091@gmail.com"},{"n":"Jeff Moraes","l":"https://www.instagram.com/jeffmoraes.oficial/","s":"19K","ni":"Artista, Moda e Estilo, Regional","c":"jeffersonmoraes2011@gmail.com"},{"n":"Michel Pinho","l":"https://www.instagram.com/michelpinho/","s":"171K","ni":"Cultura, Regional, Educação","c":"michelpinho@gmail.com"}],"RJ":[{"n":"Camila Pitanga","l":"https://www.instagram.com/caiapitanga/","s":"4M","ni":"Artista, Sustentabilidade, Cultura","c":"anapaula@zecavitorino.com.br"},{"n":"Bial","l":"https://www.instagram.com/pedrobial/","s":"1M","ni":"Artista, Cultura","c":"contato@conieh.com.br"},{"n":"Bruno Gagliasso","l":"https://www.instagram.com/brunogagliasso/","s":"21.8M","ni":"Artista","c":"comercial@twogether.com.br"},{"n":"Xuxa","l":"https://www.instagram.com/xuxameneghel/","s":"13.2M","ni":"Artista","c":"tatianamaranhao@xuxa.com"},{"n":"Ingrid Guimaraes","l":"https://www.instagram.com/ingridguimaraes/","s":"6.2M","ni":"Artista, Humor e Comédia","c":"comercial@twogether.com.br"},{"n":"Tais Araujo","l":"https://www.instagram.com/taisdeverdade/","s":"13.7M","ni":"Artista, Cultura Afro","c":"tais@trigo.cc"},{"n":"Felipe Neto","l":"https://www.instagram.com/felipeneto/","s":"17M","ni":"Artista","c":"felipeneto@play9.com.br"},{"n":"Lazaro Ramos","l":"https://www.instagram.com/olazaroramos/","s":"5.8M","ni":"Artista, Cultura Afro, Ativismo","c":"contato@lazaroramos.com.br"},{"n":"Bia ben","l":"https://www.instagram.com/biaben/","s":"6.8M","ni":"Lifestyle e Vlogs, Maternidade e Paternidade","c":"comercial@biaben.com"},{"n":"Bela Gil","l":"https://www.instagram.com/belagil/","s":"2M","ni":"Gastronomia e Culinária, Artista","c":"contato@mapbrasil.ag"},{"n":"Eloa Almeida","l":"https://www.instagram.com/eloaalmeida88/","s":"3M","ni":"Gastronomia e Culinária, Humor e Comédia","c":"eloaalmeida@grupofarol.com"},{"n":"Pablo Figueiredo","l":"https://www.instagram.com/pablofigueiredoc/","s":"1M","ni":"Gastronomia e Culinária","c":"pablo.figueiredo@grupofarol.com"},{"n":"Naetê Andreo","l":"https://www.instagram.com/naeteandreo","s":"51.2K","ni":"Lifestyle e Vlogs, Moda e Estilo","c":"dairocha@ragatanga.com.br"},{"n":"Jhuly Leal","l":"https://www.instagram.com/familiajuntoss/","s":"576K","ni":"Maternidade e Paternidade, Lifestyle e Vlogs, Family Friendly","c":"contatofamiliajuntoss@gmail.com"},{"n":"Dr. Glauber Lima","l":"https://www.instagram.com/drglauberlima/","s":"494K","ni":"Médico, Saúde","c":"glauberlima.midia@gmail.com"},{"n":"Mariana Pinto","l":"https://www.instagram.com/marianadagrana/","s":"119K","ni":"Regional, Cultura, Cultura Afro, Moda e Estilo","c":"marianadagrana@gmail.com"},{"n":"Carliene Gerald","l":"https://www.instagram.com/profcarli/","s":"856K","ni":"Professores","c":"profcarlicontatos@gmail.com"},{"n":"Stephanie Cardoso","l":"https://www.instagram.com/dev_steph/","s":"156K","ni":"Tecnologia e Games","c":"publi@devsteph.com"},{"n":"Gabriel Miranda","l":"https://www.instagram.com/omirandagabriel/","s":"434K","ni":"Tecnologia e Games","c":"falecomgabrielmiranda@gmail.com"},{"n":"Antonio Olavo","l":"https://www.instagram.com/tonhoolavo/","s":"263K","ni":"HUMOR, REGIONAL","c":"tonho.olavo@agenciaskip.com"}],"BA":[{"n":"Ivan Mesquita","l":"https://www.instagram.com/ivanmesquita1","s":"924K","ni":"Educação, Cultura, Notícias","c":"contato@ivanmesquita.com.br"},{"n":"Alô Alô Bahia","l":"https://www.instagram.com/sitealoalobahia/","s":"2M","ni":"Notícias","c":""},{"n":"JORNAL CORREIO BAHIA","l":"https://www.instagram.com/correio24horas/","s":"1M","ni":"Notícias","c":""},{"n":"Luis Miranda","l":"https://www.instagram.com/luismirandaator/","s":"978K","ni":"Artista, Humor e Comédia","c":"falecomluismiranda@gmail.com"},{"n":"Lorena Rufino","l":"http://instagram.com/rufislore","s":"3.5M","ni":"","c":""},{"n":"Belle Daltro","l":"https://www.instagram.com/belledaltro/","s":"5.1M","ni":"","c":""},{"n":"Laíris Trindade","l":"https://www.instagram.com/lairistrindade","s":"111K","ni":"Saúde e Fitness, Autocuidado e Saúde Mental, Lifestyle e Vlogs","c":"contatolairistrindade@gmail.com"},{"n":"Sulivã Bispo","l":"https://www.instagram.com/sulivabispo/","s":"257K","ni":"Artista, Entrevistas, Cultura Afro, Humor e Comédia","c":"dairocha@ragatanga.com.br"},{"n":"Julia e Guilherme","l":"https://www.instagram.com/ocasaljovemoficial/","s":"1M","ni":"Maternidade e Paternidade, Lifestyle e Vlogs","c":"casaljovem@agenciarizo.com.br"},{"n":"Fernanda Evan","l":"https://www.instagram.com/pretaevan","s":"385K","ni":"Autocuidado e Saúde Mental, Lifestyle e Vlogs, Cultura Afro","c":"pretaevanassessoria@yahoo.com"},{"n":"Natália Luz","l":"https://www.instagram.com/pretaluuz","s":"107K","ni":"Moda e Estilo, Cultura Afro, Lifestyle e Vlogs","c":"pretaluuz@omacreators.com.br"},{"n":"Salvador Dicas","l":"https://www.instagram.com/salvadordicaas/","s":"411000","ni":"Turismo","c":""},{"n":"Amora Mota","l":"https://www.instagram.com/amoramota/","s":"358K","ni":"","c":""},{"n":"Radija Pereira","l":"https://www.instagram.com/euradijaapereira","s":"2.4M","ni":"","c":""},{"n":"Thiago Luna","l":"https://www.instagram.com/thiagotluna","s":"613K","ni":"","c":""},{"n":"Vitty","l":"https://instagram.com/euvitty","s":"543K","ni":"","c":""},{"n":"Murilo Henrique","l":"https://www.instagram.com/murilolhenrique","s":"637K","ni":"","c":""},{"n":"Keila pinheiro","l":"https://www.instagram.com/keilavpinheiroo","s":"451K","ni":"","c":""},{"n":"Samuel","l":"https://www.instagram.com/samukaofc","s":"246K","ni":"","c":""},{"n":"Tay","l":"https://www.instagram.com/taysalais/","s":"90K","ni":"Regional, Cultura, Viagens e Turismo, Gastronomia e Culinária","c":"https://api.whatsapp.com/send/?phone=5571991746655"}],"RO":[{"n":"Marilia Tavares","l":"https://www.instagram.com/mariliatavares/","s":"2.7M","ni":"Artista","c":"karine@caldi.com.br"},{"n":"Damylla","l":"https://www.instagram.com/damylla","s":"175K","ni":"Saúde e Fitness, Autocuidado e Saúde Mental, Maternidade e Paternidade","c":"95 98117-2969"},{"n":"Debora","l":"https://www.instagram.com/deborahgurgeel","s":"260K","ni":"Humor e Comédia","c":"95 99169-2638"},{"n":"Notícias Porto Velho","l":"https://www.instagram.com/noticiasportovelho/","s":"354K","ni":"Notícias","c":""},{"n":"Rondonia Ao vivo","l":"https://www.instagram.com/rondoniaovivo/","s":"237K","ni":"Notícias","c":""},{"n":"Marcos Sampaio","l":"https://www.instagram.com/ei_sampa","s":"304K","ni":"","c":""},{"n":"Sonja Chacon","l":"https://www.instagram.com/sonja_chacon","s":"757K","ni":"","c":"95 99139-9274"},{"n":"Maria Eduarda","l":"https://www.instagram.com/mariaeduardac_m","s":"161K","ni":"","c":"wa.me/5595984097176"},{"n":"Eduarda Pessoa","l":"https://www.instagram.com/eududapessoa/","s":"283000","ni":"Daily Routiners","c":""},{"n":"Leonardo Borges","l":"https://www.instagram.com/leonardoflakes/","s":"167000","ni":"Empreendedor","c":""},{"n":"Lule Maranha","l":"https://www.instagram.com/iulemaranha","s":"117000","ni":"Empreendedor","c":""}],"AM":[{"n":"Vivian amorim","l":"https://www.instagram.com/amorimvivian/","s":"6.6M","ni":"Artista, Moda e Estilo, Beleza e Cosméticos","c":""},{"n":"Maickson Serrão","l":"https://www.instagram.com/pavulagem/","s":"22K","ni":"Cultura, Educação","c":"pavulagem@vemdonorte.com.br"},{"n":"Vito","l":"https://www.instagram.com/vito/","s":"166K","ni":"Cultura, Humor e Comédia","c":"vito@vemdonorte.com.br"},{"n":"Mariana","l":"https://www.instagram.com/marianadisse","s":"43K","ni":"Cultura, Sustentabilidade","c":"eu@marianadisse.com"},{"n":"Mari Wapichana","l":"https://www.instagram.com/mariwapichana","s":"377K","ni":"Cultura","c":"mariwapichana@gmail.com"},{"n":"Maira Gomez","l":"https://www.instagram.com/cunhaporanga_oficial","s":"545K","ni":"Cultura","c":"Jugoagomez289@gmail.com"},{"n":"Marciele Albuquerque","l":"https://www.instagram.com/marciele.albuquerque","s":"729000","ni":"Daily Routiners","c":""},{"n":"Eduardo e Emily","l":"https://www.instagram.com/oquefazer_manaus/","s":"524000","ni":"Daily Routiners, Turismo","c":""},{"n":"Gabi das Dicas","l":"https://www.instagram.com/agabidasdicas/","s":"215000","ni":"Daily Routiners, Turismo","c":""},{"n":"No Amazonas é Assim","l":"https://www.instagram.com/noamazonas/","s":"207K","ni":"Notícias","c":""},{"n":"Radar Amazônico","l":"https://www.instagram.com/radar.amazonico/","s":"166K","ni":"Notícias","c":""},{"n":"Jessyka Olyveira","l":"https://www.instagram.com/_jessica.oliveiraa/","s":"214000","ni":"Agro, Norte Popular","c":""},{"n":"Malu Finanças","l":"https://www.instagram.com/malu.financas","s":"70.5K","ni":"Finanças e Investimentos, Educação","c":"parcerias@malufinancas.com.br"}],"PE":[{"n":"Mizael Silva","l":"https://www.instagram.com/mizaelsilv","s":"3.8M","ni":"Humor e Comédia","c":""},{"n":"Recife Ordinário","l":"https://www.instagram.com/recifeordinario/","s":"2.1M","ni":"Notícias","c":""},{"n":"Gil","l":"https://www.instagram.com/gildovigor/","s":"14.8M","ni":"Humor e Comédia, Artista","c":"egberto@melinatavares.com.br"},{"n":"Mirella","l":"https://www.instagram.com/mirellaa/","s":"17.4M","ni":"","c":""},{"n":"Leonel Barbosa","l":"https://www.instagram.com/onovoprofessor","s":"391K","ni":"Professores","c":""},{"n":"Alysson Sherly","l":"https://www.instagram.com/sherlhy/","s":"71.9K","ni":"Humor e Comédia, Regional","c":"sherlhy@gedagency.com.br"},{"n":"Rayane Menezes","l":"https://www.instagram.com/rayannemenezess","s":"83.4K","ni":"REGIONAL, LIFESTYLE","c":"rayannemene@gmail.com"},{"n":"Kelly Caroline","l":"https://www.instagram.com/kellycarolineee/","s":"171K","ni":"Maternidade e Paternidade, Family Friendly","c":"kellycaroline.contato@gmail.com"},{"n":"Mel Nobrega","l":"https://www.instagram.com/melnobregaa/","s":"50K","ni":"Regional, Cultura, Humor e Comédia","c":"melnobregacontato@gmail.com"},{"n":"Rafa Recife","l":"https://www.instagram.com/rafarecifee/","s":"","ni":"Humor e Comédia, Regional","c":"81 9783-8767"},{"n":"Larissa e Kelvin","l":"https://www.instagram.com/bairristasderecife/","s":"93900","ni":"Turismo, Daily Routiners","c":""},{"n":"Lindaiana Figueiredo","l":"https://www.instagram.com/mecaseii_18","s":"158K","ni":"Maternidade e Paternidade, Casa e Decoração","c":"mecaseii18@gmail.com"}],"CE":[{"n":"Rayssa Buq","l":"https://www.instagram.com/rayssabuq/","s":"14M","ni":"Lifestyle e Vlogs, Maternidade e Paternidade, Humor e Comédia","c":"Comercial@rayssabuqof.com"},{"n":"isabelle Abreu","l":"https://www.instagram.com/xsbel/","s":"4.1M","ni":"Lifestyle e Vlogs, Maternidade e Paternidade, Humor e Comédia","c":"isabelle.moreira@play9.com.br"},{"n":"Gabriel Felix","l":"https://www.instagram.com/imgabrielfelix/","s":"2M","ni":"Maternidade e Paternidade, Lifestyle e Vlogs, Humor e Comédia","c":"gabrielfelix@play9.com.br"},{"n":"Sobral Online","l":"https://www.instagram.com/sobralonline/","s":"611K","ni":"Notícias","c":""},{"n":"Cearense da gema","l":"https://www.instagram.com/cearensadadagema/","s":"505K","ni":"Notícias","c":""},{"n":"Paulo Maia","l":"https://www.instagram.com/paulomaiaf","s":"427K","ni":"Professores","c":"contato.paulo@signicomunicacao.com.br"},{"n":"Dani Ceará","l":"https://www.instagram.com/dani_ceara","s":"314K","ni":"Lifestyle e Vlogs, Humor e Comédia, Regional","c":""},{"n":"Rayssa Buq","l":"https://www.instagram.com/rayssabuq/","s":"12.1M","ni":"Lifestyle e Vlogs, Regional","c":""},{"n":"Rodrigo Vieira","l":"https://www.instagram.com/rodrigosvieira_","s":"242K","ni":"","c":""},{"n":"Ebenezer Bandeira","l":"https://www.instagram.com/ebenezerbandeira/","s":"24K","ni":"Saúde e Fitness, Médico","c":"85 99963-4111"}],"DF":[{"n":"Cézar Black","l":"https://www.instagram.com/cezar.black/","s":"1.1M","ni":"Saúde, Artista","c":"comercial@cezarblack.com"},{"n":"Marina Morais","l":"https://www.instagram.com/_marinamorais_/","s":"252K","ni":"Saúde, Maternidade e Paternidade, Gastronomia e Culinária","c":"61 99851-1704"},{"n":"Bruno Haddad","l":"https://www.instagram.com/rolezandoembrasilia","s":"935K","ni":"Gastronomia e Culinária, Regional","c":"(61) 99975-1473"},{"n":"Letícia Baldin","l":"https://www.instagram.com/lletcode/","s":"82.2K","ni":"Tecnologia e Games, Lifestyle e Vlogs","c":"contatoletcode@gmail.com"},{"n":"Kellvila","l":"https://www.instagram.com/kellvila/","s":"81K","ni":"Professores","c":""},{"n":"Helena Roselli","l":"https://www.instagram.com/enfermeira_helena_roselli/","s":"202K","ni":"Saúde","c":"helenaroselli7@gmail.com"},{"n":"Ju Rodrigues","l":"https://www.instagram.com/blogdajurodrigues","s":"208K","ni":"Moda e Estilo, Lifestyle e Vlogs","c":""},{"n":"Victor Bittencourt","l":"https://www.instagram.com/victorbittencoourt/","s":"132K","ni":"","c":""},{"n":"Leninha Camargo","l":"https://www.instagram.com/leninha.camargo","s":"104K","ni":"Gastronomia e Culinária, Regional","c":""},{"n":"Raquel Bandeira","l":"https://www.instagram.com/fomedeque____","s":"73K","ni":"Gastronomia e Culinária, Lifestyle e Vlogs, Regional","c":"61 9624-4007"}],"MG":[{"n":"Ross Diniz","l":"https://www.instagram.com/rossdiniz","s":"109K","ni":"Professores","c":""},{"n":"Lurdi Year","l":"https://www.instagram.com/lurdiyear/","s":"375K","ni":"Médico, Saúde, Humor e Comédia","c":"31 99862-2737"},{"n":"Lara Lembrance","l":"https://www.instagram.com/lalalembrance/","s":"100K","ni":"Médico, Saúde, Lifestyle e Vlogs","c":"contatolaralembrance@hotmail.com"},{"n":"Jessica em Minas","l":"https://www.instagram.com/jessicaemminas/","s":"375000","ni":"Daily Routiners, Turismo","c":""},{"n":"Lucas Alcantara","l":"https://www.instagram.com/janelasdeouropreto/","s":"319000","ni":"Turismo","c":""},{"n":"Rodrigo Firmo","l":"https://www.instagram.com/praondevou/","s":"60000","ni":"Turismo, Cultural Movers","c":""},{"n":"Raíssa Magalhães","l":"https://www.instagram.com/medraissa/","s":"50K","ni":"Lifestyle e Vlogs, Médico, Saúde","c":"contatomedraissa@gmail.com"},{"n":"Rodrigo Fraolli","l":"https://www.instagram.com/ruralbook/","s":"337000","ni":"Agro","c":""},{"n":"Fernando Viana","l":"https://www.instagram.com/viananalida/","s":"154000","ni":"Agro","c":""},{"n":"Vinícius Barnabé","l":"https://www.instagram.com/viniciusbarnabe","s":"107K","ni":"","c":""}],"SC":[{"n":"Thiago Mansur","l":"https://www.instagram.com/atko/","s":"1.2M","ni":"Artista","c":"11 93444-3535"},{"n":"Sargento Junkes","l":"https://www.instagram.com/sargentojunkes/","s":"485K","ni":"","c":""},{"n":"Lauro","l":"https://www.instagram.com/lauroantigo/","s":"450K","ni":"","c":""},{"n":"Geraldo","l":"https://www.instagram.com/gauchaodocostaneira/","s":"433K","ni":"","c":""},{"n":"Arthur","l":"https://www.instagram.com/destinosesonhos/","s":"912K","ni":"","c":""},{"n":"Ju Maier","l":"https://www.instagram.com/julhamaier/","s":"523K","ni":"Maternidade e Paternidade, Family Friendly, Educação","c":"julhajobs@gmail.com"},{"n":"Jabez Wellignton","l":"https://www.instagram.com/euprofessorjabez","s":"130K","ni":"Professores","c":"professorjabez@gmail.com"},{"n":"Gui","l":"https://www.instagram.com/dedigato","s":"327K","ni":"Professores","c":"dedigatoo@gmail.com"},{"n":"Alexsandro Machado","l":"https://www.instagram.com/profealeques","s":"67K","ni":"Professores","c":"profealeques@gmail.com"},{"n":"Júlia Maria","l":"https://www.instagram.com/juliamariabg","s":"41K","ni":"LIFESTYLE, HUMOR","c":"contatos.juliarodrigues@gmail.com"}],"MA":[{"n":"Dra, Sonia Torres","l":"https://www.instagram.com/drasonia.torres/","s":"12K","ni":"Saúde e Fitness, Autocuidado e Saúde Mental","c":"99 98114-0687"},{"n":"Fabricio","l":"https://www.instagram.com/fabricioperee","s":"50K","ni":"Professores, Cultura, Educação","c":"itcreator.br@gmail.com"},{"n":"São Luis Notícia","l":"https://www.instagram.com/saoluisnoticia_/","s":"317K","ni":"Notícias","c":""},{"n":"Acontece Maranhão","l":"https://www.instagram.com/acontece_maranhao/","s":"284K","ni":"Notícias","c":""},{"n":"Maranhão Ordinario","l":"https://www.instagram.com/maranhaoordinario.oficial/","s":"114K","ni":"Notícias","c":""},{"n":"Marcelo Bruno","l":"https://www.instagram.com/marcelobrunooliveira","s":"60K","ni":"Professores, Humor e Comédia","c":""},{"n":"Anne Marques","l":"https://www.instagram.com/annemarrques/","s":"117K","ni":"Médico, Moda e Estilo, Lifestyle e Vlogs","c":"contatoannemarques@gmail.com"},{"n":"Djuena Tikuna","l":"https://www.instagram.com/djuenatikuna","s":"57.9K","ni":"Sustentabilidade, Cultura, Regional","c":"djuenatikuna@gmail.com"},{"n":"Fabão","l":"https://www.instagram.com/ofabaoo/","s":"19.8K","ni":"Regional, Humor e Comédia","c":"fj3625577.fj@gmail.com"}],"AC":[{"n":"Gleici","l":"https://www.instagram.com/gleicidamasceno/","s":"5.2M","ni":"Artista, Beleza e Cosméticos","c":"gleici.damasceno@mynd8.com.br"},{"n":"TXUKU","l":"https://www.instagram.com/txukukaytxi_puyanawa/","s":"18K","ni":"Cultura, Sustentabilidade","c":"txukukaytxipuyanawa@gmail.com"},{"n":"Carol Punyanawa","l":"https://www.instagram.com/carolpuyanawa/","s":"27K","ni":"Sustentabilidade, Cultura","c":"carolinepuyanwa1234@gmail.com"},{"n":"Samuel arara","l":"https://www.instagram.com/samuel_arara/","s":"9.2K","ni":"Cultura, Sustentabilidade","c":"samuelararaaa@gmail.com"},{"n":"Na hora Acre","l":"https://www.instagram.com/nhnacre/","s":"76.3K","ni":"Notícias","c":""},{"n":"Mateus Souza","l":"https://www.instagram.com/mateusouzan","s":"112K","ni":"","c":""},{"n":"Hilary Katrine","l":"https://www.instagram.com/hilary_katryne/","s":"24000","ni":"Empreendedor, Agro","c":""},{"n":"Amanda Diniz","l":"https://www.instagram.com/amandadiniz95","s":"25300","ni":"Agro","c":""}],"RS":[{"n":"Badin","l":"https://www.instagram.com/badincolono/","s":"2.9M","ni":"Humor e Comédia","c":"11 97594-7991"},{"n":"Guri de Uruguaiana","l":"https://www.instagram.com/jairkobe","s":"1.1M","ni":"Humor e Comédia","c":""},{"n":"Zanq","l":"https://www.instagram.com/zanqoficial","s":"4.6M","ni":"Lifestyle e Vlogs, Maternidade e Paternidade","c":"jobs@agenciacurta.com"},{"n":"Nicole Riconde","l":"https://www.instagram.com/nikcarriconde/","s":"1.5M","ni":"Maternidade e Paternidade, Lifestyle e Vlogs","c":"jobs@agenciacurta.com"},{"n":"Isabeli Goncalves","l":"https://www.instagram.com/depoisquepariduas/","s":"699K","ni":"Maternidade e Paternidade, Family Friendly, Saúde e Fitness","c":"contato@depoisquepariduas.com.br"},{"n":"Mariana Sachett","l":"https://www.instagram.com/marianasachett/","s":"148K","ni":"Saúde e Fitness, Lifestyle e Vlogs, Médico","c":"assessoria@softbranding.com.br"},{"n":"Badin","l":"https://www.instagram.com/badincolono/","s":"2.9M","ni":"Humor e Comédia","c":"11 97594-7991"},{"n":"Paulinho Mixaria","l":"https://www.instagram.com/paulinhomixaria","s":"214K","ni":"Humor e Comédia","c":"contato@paulinhomixaria.com"}],"PR":[{"n":"Fernanda Garcia","l":"https://www.instagram.com/prof.fergarcia","s":"1.2M","ni":"Professores","c":"prof.fergarcia@celebagencia.com"},{"n":"André Hideki","l":"https://www.instagram.com/profahideki","s":"16K","ni":"Professores","c":"hidekiduarte@gmail.com"},{"n":"Patricia Moreira","l":"https://www.instagram.com/boagravidez/","s":"1.4M","ni":"Saúde, Maternidade e Paternidade, Educação","c":"parceria@boagravidez.net"},{"n":"Jessica Alves","l":"https://www.instagram.com/maternidadevivenciada/","s":"197K","ni":"Maternidade e Paternidade, Educação","c":"maternidadevivenciada@gmail.com"},{"n":"Math e Rafa","l":"https://www.instagram.com/londrinando","s":"1M","ni":"","c":""},{"n":"Luiz Gustavo Denardin","l":"https://www.instagram.com/luizdenardin/","s":"65000","ni":"Agro, Sustentabilidade","c":""}],"TO":[{"n":"Palmas Top","l":"https://www.instagram.com/palmastop_/","s":"268K","ni":"Notícias","c":""},{"n":"Palmas Trends","l":"https://www.instagram.com/palmastrends_/","s":"229K","ni":"Notícias","c":""},{"n":"CONEXÃO TOCANTINS","l":"https://www.instagram.com/conexao_tocantins_/","s":"29K","ni":"Notícias","c":""},{"n":"Bem aventureiros","l":"https://www.instagram.com/bemaventureiros","s":"88900","ni":"Turismo, Daily Routiners","c":""},{"n":"Hudson Diego","l":"https://www.instagram.com/hudsondiiego/","s":"26000","ni":"Agro","c":""}],"AL":[{"n":"Franklin","l":"https://www.instagram.com/franklinmedrado/","s":"4M","ni":"Humor e Comédia","c":"franklin.medrado@play9.com.br"},{"n":"Dr Douglas","l":"https://www.instagram.com/dr.douglasciriaco/","s":"294K","ni":"Médico, Saúde","c":"drdouglasciriaco@gmail.com"},{"n":"Duda Guimarães","l":"https://www.instagram.com/bydudag","s":"120K","ni":"Beleza e Cosméticos, Lifestyle e Vlogs","c":"Duda@jacobscom.com.br"},{"n":"Rafaella Farias","l":"https://www.instagram.com/rafajaqueira","s":"507K","ni":"Humor e Comédia, Regional","c":"82 98812-0411"},{"n":"Alagoas Ofertas","l":"https://www.instagram.com/alagoas_ofertas","s":"315K","ni":"Lifestyle e Vlogs, Family Friendly","c":"8298836488"},{"n":"Gilka Mafra","l":"https://www.instagram.com/gilkamafra","s":"177K","ni":"Empreendedorismo, Entrevistas, Regional","c":""}],"RN":[{"n":"Mossoró Hoje","l":"https://www.instagram.com/mossorohoje/","s":"362K","ni":"Notícias","c":""},{"n":"Mossoró Notícias","l":"https://www.instagram.com/portalmossoronoticias/","s":"229K","ni":"Notícias","c":""},{"n":"Mossoró Ordinário","l":"https://www.instagram.com/mossoroordinario/","s":"178K","ni":"Notícias","c":""},{"n":"RN NOTÍCIA","l":"https://www.instagram.com/rnnoticia_/","s":"102K","ni":"Notícias","c":""},{"n":"RN NEWS","l":"https://www.instagram.com/portalrnnews/","s":"41K","ni":"Notícias","c":""},{"n":"RN EM FOCO","l":"https://www.instagram.com/rn_em_foco/","s":"85K","ni":"Notícias","c":""}],"AP":[{"n":"Arthur Cardoso","l":"https://www.instagram.com/eiarthurcardoso","s":"189K","ni":"Humor e Comédia, Cultura","c":""},{"n":"Bruna Costa","l":"https://www.instagram.com/bruna__csta","s":"221K","ni":"Lifestyle e Vlogs, Regional, Moda e Estilo","c":"brunaacostaa.by@gmail.com"},{"n":"Maíse Aguiar","l":"https://www.instagram.com/maiseaguiar__","s":"44100","ni":"Empreendedor","c":""},{"n":"Ingrid Barth","l":"https://www.instagram.com/ingridbarth/","s":"24300","ni":"Empreendedor, Sustentabilidade","c":""}],"MT":[{"n":"Emanueli solza","l":"https://www.instagram.com/manusoolz","s":"121K","ni":"","c":""},{"n":"Vitória Lucchesi","l":"https://www.instagram.com/dra.vitorialucchesi","s":"3K","ni":"Saúde e Fitness, Autocuidado e Saúde Mental","c":""},{"n":"Andressa","l":"https://www.instagram.com/andressapalsikowski","s":"15500","ni":"Agro","c":""}],"INT":[{"n":"Bruno Baroni","l":"https://www.instagram.com/brunobaroni_a/","s":"1.2M","ni":"LGBTQIAPN+, Humor e Comédia","c":"brunobaroni@gaiah.ag"},{"n":"Attekita Dev","l":"https://www.instagram.com/attekitadev/","s":"104k","ni":"Tecnologia e Games","c":"marketing@attekitadev.com"},{"n":"Guilherme Pessoa","l":"https://www.instagram.com/pctheonee/","s":"151K","ni":"Tecnologia e Games","c":"pctheonee@gmail.com"}],"MS":[{"n":"Paolla Zoz","l":"https://www.instagram.com/paollazoz/","s":"70.6K","ni":"Tecnologia e Games","c":"assessoriapaollazoz@gmail.com"},{"n":"DR. Julio Croda","l":"https://www.instagram.com/drjuliocroda/","s":"15K","ni":"Médico, Saúde","c":"juliocroda@gmail.com"}],"RR":[{"n":"Mari Wapichana","l":"https://www.instagram.com/mariwapichana","s":"379K","ni":"Regional, Cultura, Beleza e Cosméticos, Lifestyle e Vlogs","c":"mariwapichana@gmail.com"},{"n":"Mari Wapichana","l":"https://www.instagram.com/mariwapichana","s":"342000","ni":"Norte Popular","c":""}],"PB":[{"n":"Natalia Regia","l":"https://www.instagram.com/nataliaregia","s":"70.8K","ni":"HUMOR, REGIONAL","c":"nataliaregia@macchiato.cc"}],"ES":[{"n":"Margareth","l":"https://www.instagram.com/margarethdalcolmo/","s":"77.4K","ni":"Saúde e Fitness, Autocuidado e Saúde Mental, Educação, Médico","c":"assessoria@lucascapretz.com"}],"PI":[{"n":"Mellanie","l":"https://www.instagram.com/mellziland/","s":"70.9K","ni":"Médico, Saúde e Fitness, Educação","c":"dutra.mellanie@gmail.com"}],"GO":[{"n":"Yan Glebb","l":"https://www.instagram.com/receitasdoyan/","s":"1M","ni":"Gastronomia e Culinária","c":"receitasdoyan@impdigital.com.br"}]};
+
+const STATES={SP:193,PA:103,RJ:74,BA:70,RO:42,AM:40,PE:39,CE:30,DF:22,MG:18,SC:14,MA:13,AC:12,RS:11,PR:9,TO:8,AL:7,RN:6,AP:5,MT:3,INT:3,MS:2,RR:2,PB:1,ES:1,PI:1,GO:1};
+const CONTACTS={AC:4,AL:5,AM:10,AP:2,BA:15,CE:5,DF:8,ES:1,GO:1,INT:3,MA:5,MG:5,MS:2,PA:53,PB:1,PE:9,PI:1,PR:4,RJ:36,RO:9,RR:1,RS:7,SC:8,SP:118};
+const NICHOS={'Lifestyle e Vlogs':74,'Humor e Comédia':68,'Cultura':61,'Turismo':59,'Notícias':56,'Daily Routiners':45,'Regional':43,'Cultural Movers':43,'Educação':42,'Sustentabilidade':39,'Artista':35,'Tecnologia e Games':31,'Moda e Estilo':30,'Maternidade e Paternidade':30,'Autocuidado e Saúde Mental':28,'Saúde e Fitness':27,'Professores':26,'Saúde':25,'Empreendedor':24,'Médico':23};
+
+let curHmFilter='', curState='SP';
+
+function getLink(l){
+  if(!l) return '';
+  if(l.startsWith('http://') || l.startsWith('https://')) return l;
+  if(l.startsWith('instagram.com')) return 'https://www.'+l;
+  return null;
+}
+
+function linkCell(l,label){
+  const url = getLink(l);
+  if(!url) return `<span style="font-size:11px;color:var(--muted);max-width:90px;overflow:hidden;text-overflow:ellipsis;display:inline-block">${(l||'—').substring(0,30)}</span>`;
+  return `<a href="${url}" target="_blank" class="lnk" title="${url}">↗ Instagram</a>`;
+}
+
+function renderHmTable(data){
+  document.getElementById('hm-tbody').innerHTML = data.slice(0,50).map(d=>`
+    <tr>
+      <td class="nm">${d.n}</td>
+      <td><span class="sbadge">${d.e||'—'}</span></td>
+      <td style="color:var(--muted);font-size:11px">${d.s||'—'}</td>
+      <td><span class="npill" title="${d.ni}">${(d.ni||'—').split(',')[0]}</span></td>
+      <td>${linkCell(d.l)}</td>
+      <td style="font-size:11px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.c||'—'}</td>
+    </tr>`).join('');
+}
+
+function buildFlatData(){
+  const flat=[];
+  Object.entries(SD).forEach(([e,items])=>items.forEach(d=>flat.push({...d,e})));
+  return flat;
+}
+const FLAT = buildFlatData();
+
+function hmpill(el,state){
+  document.querySelectorAll('#hm-pills .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  curHmFilter=state;
+  const data = state ? FLAT.filter(d=>d.e===state) : FLAT;
+  renderHmTable(data);
+}
+
+function search(q){
+  const data = q ? FLAT.filter(d=>d.n.toLowerCase().includes(q.toLowerCase())) : FLAT;
+  renderHmTable(data);
+  renderStateTable(curState, q);
+}
+
+function renderStateBars(){
+  const top=Object.entries(STATES).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const max=top[0][1];
+  const colors=['#00d4ff','#00bfff','#1aaddb','#3099c0','#4585a5','#5a718a','#6f5e6f','#845053'];
+  document.getElementById('state-bars').innerHTML=top.map(([s,v],i)=>`
+    <div class="bar-item">
+      <span class="bar-label">${s}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(0)}%;background:${colors[i]}"></div></div>
+      <span class="bar-val">${v}</span>
+    </div>`).join('');
+}
+
+function renderNichoBars(){
+  const top=Object.entries(NICHOS).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const max=top[0][1];
+  const colors=['#7c6fff','#9166ff','#a55dff','#b954ff','#cc4bff','#a03fd9','#7633b3','#4c278d'];
+  document.getElementById('nicho-bars').innerHTML=top.map(([n,v],i)=>`
+    <div class="bar-item">
+      <span class="bar-label">${n}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(0)}%;background:${colors[i]}"></div></div>
+      <span class="bar-val">${v}</span>
+    </div>`).join('');
+}
+
+function renderDonut(){
+  const svg=document.getElementById('donut-svg');
+  const r=80,cx=100,cy=100,sw=22;
+  const circ=2*Math.PI*r, dash=(419/1154)*circ;
+  svg.innerHTML=`
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="${sw}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#00d4ff" stroke-width="${sw}"
+      stroke-dasharray="${dash.toFixed(2)} ${(circ-dash).toFixed(2)}"
+      stroke-dashoffset="${(circ/4).toFixed(2)}" stroke-linecap="round"/>`;
+}
+
+function buildStateTabs(){
+  const row=document.getElementById('stab-row');
+  const all=['SP','PA','RJ','BA','RO','AM','PE','CE','DF','MG','SC','MA','AC','RS','PR','TO','AL','RN','AP','MT','INT','MS','RR','PB','ES','PI','GO','N/A'];
+  row.innerHTML=all.map(s=>`<span class="stab${s===curState?' active':''}" onclick="selectState('${s}',this)">${s} <span style="opacity:0.6;font-size:10px">${STATES[s]||SD[s]?.length||0}</span></span>`).join('');
+}
+
+function selectState(s, el){
+  curState=s;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderStateTable(s, document.getElementById('srch').value);
+  // update estado-grid active
+  document.querySelectorAll('.estado-item').forEach(e=>e.classList.remove('active'));
+  const gi = document.querySelector(`.estado-item[data-uf="${s}"]`);
+  if(gi) gi.classList.add('active');
+}
+
+function renderStateTable(state, q=''){
+  const items=(SD[state]||[]);
+  const filtered = q ? items.filter(d=>d.n.toLowerCase().includes(q.toLowerCase())) : items;
+  const total=STATES[state]||items.length;
+  const withC=(CONTACTS[state]||0);
+  const pct=Math.round(withC/total*100);
+  document.getElementById('st-info').innerHTML=`
+    <span><strong>${total}</strong> influenciadores</span>
+    <span>|</span>
+    <span><strong style="color:var(--neon)">${withC}</strong> com contato (${pct}%)</span>
+    <span>|</span>
+    <span style="color:var(--neon2)">${state}</span>`;
+  document.getElementById('st-tbody').innerHTML=filtered.map(d=>{
+    const url=getLink(d.l);
+    const lnkCell=url
+      ? `<a href="${url}" target="_blank" class="lnk" title="${url}">↗ Abrir perfil</a>`
+      : `<span style="font-size:10px;color:var(--muted)">—</span>`;
+    return `<tr>
+      <td class="nm">${d.n}</td>
+      <td style="color:var(--muted);font-size:11px">${d.s||'—'}</td>
+      <td><span class="npill" title="${d.ni}">${(d.ni||'—').split(',')[0]}</span></td>
+      <td>${lnkCell}</td>
+      <td style="font-size:11px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${d.c}">${d.c||'—'}</td>
+    </tr>`;}).join('');
+}
+
+function buildEstadoGrid(){
+  const sorted=Object.entries(STATES).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('est-grid').innerHTML=sorted.map(([uf,count])=>{
+    const c=CONTACTS[uf]||0, pct=Math.round(c/count*100);
+    return `<div class="estado-item${uf===curState?' active':''}" data-uf="${uf}" onclick="jumpState('${uf}')">
+      <div class="estado-uf">${uf}</div>
+      <div class="estado-count">${count} influenc.</div>
+      <div class="estado-sub">${c} contatos · ${pct}%</div>
+    </div>`;}).join('');
+}
+
+function jumpState(uf){
+  showPage('estados', document.querySelectorAll('.nav-btn')[1]);
+  const el=document.querySelector(`.stab[onclick*="'${uf}'"]`);
+  if(el) selectState(uf,el);
+}
+
+function buildNichoGrid(){
+  const sorted=Object.entries(NICHOS).sort((a,b)=>b[1]-a[1]);
+  const max=sorted[0][1];
+  const grads=['#00d4ff','#7c6fff','#ff6bcd','#00ffb3','#ffb300','#ff6b6b','#6bc5ff','#b06bff','#ff9f6b','#6bffb3','#ffdb6b','#6b8fff','#ff6b99','#80ff6b','#6bffd4','#ffa06b','#6bd4ff','#d46bff','#ff6b6b','#6bff99'];
+  document.getElementById('nicho-grid').innerHTML=sorted.map(([n,v],i)=>`
+    <div class="nicho-card">
+      <div class="nicho-name">${n}</div>
+      <div class="nicho-bar"><div class="nicho-bar-fill" style="width:${(v/max*100).toFixed(0)}%;background:${grads[i%grads.length]}"></div></div>
+      <div class="nicho-count">${v}</div>
+    </div>`).join('');
+  document.getElementById('nicho-rank').innerHTML=sorted.map(([n,v],i)=>`
+    <div class="bar-item">
+      <span class="bar-label">${i+1}. ${n}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(0)}%;background:${grads[i%grads.length]}"></div></div>
+      <span class="bar-val">${v}</span>
+    </div>`).join('');
+}
+
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  const titles={home:'Dashboard Geral',estados:'Análise por Estado',nicho:'Análise por Nicho'};
+  document.getElementById('ph').textContent=titles[id];
+}
+
+// INIT
+renderHmTable(FLAT);
+renderStateBars();
+renderNichoBars();
+renderDonut();
+buildStateTabs();
+renderStateTable(curState);
+buildEstadoGrid();
+buildNichoGrid();
+</script>
+</body>
+</html>
